@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+/**
+ * Regenerate index.json — the unified DSH plugin market index (format 1) for
+ * lizhijie429's plugins, served from GitHub Pages.
+ *
+ *   npm run build
+ *
+ * The version each entry lists is the one npm's `dist-tags.latest` points at, so
+ * the index never offers a version that cannot be installed. `engines.dsh` and
+ * the publish time come from that published manifest too. Run it after
+ * publishing; a version bumped in package.json but not yet on npm is reported
+ * and left out of the entry.
+ */
+
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const ROOT = dirname(fileURLToPath(import.meta.url))
+const WORKSPACE = dirname(ROOT)
+const ICONS = join(ROOT, 'icons')
+const INDEX_URL = 'https://lizhijie429.github.io/dsh-plugins/index.json'
+const OFFLINE = process.argv.includes('--offline')
+
+/** Display copy per plugin; every other field comes from the repository. */
+const PLUGINS = [
+  {
+    dir: 'dsh-task-notifier',
+    iconSource: 'assets/icon.png',
+    iconTarget: 'task-notifier.png',
+    category: 'notify',
+    title: { en: 'DSH Task Notifier', zh: 'DSH 任务通知' },
+    description: {
+      en: 'Turns DSH turn outcomes, pending approvals, questions and plan reviews into desktop notifications (Windows toasts branded as DSH, with reminders and sound), and auto-continues after failed network or model requests.',
+      zh: '把 DSH 任务结果、待审批、提问与计划审查变成桌面通知（Windows Toast 使用 DSH 图标与名称，含重复提醒与提示音），并在网络或模型请求失败后自动发送「继续」。',
+    },
+  },
+  {
+    dir: 'dsh-root-temp-guard',
+    iconSource: 'assets/icon.png',
+    iconTarget: 'root-temp-guard.png',
+    category: 'tools',
+    title: { en: 'DSH Root Temp Guard', zh: 'DSH 根目录临时文件守卫' },
+    description: {
+      en: 'Blocks tool calls that create temporary files or directories in the workspace root, creates the unified temp directory and adds it to .gitignore when missing, moves new root-level temp entries into tmp/_quarantine at turn end, and ships a graphical settings page with live saves.',
+      zh: '拦截在仓库根目录创建临时文件或目录的工具调用；缺少统一临时目录时自动创建并写入 .gitignore，在回合结束时把新增的根目录临时项移入 tmp/_quarantine，并提供保存即生效的图形化设置页。',
+    },
+  },
+  {
+    dir: 'dsh-push-privacy-guard',
+    iconSource: 'icon.svg',
+    iconTarget: 'push-privacy-guard.svg',
+    category: 'security',
+    title: { en: 'Push Privacy Guard', zh: '提交推送隐私检查' },
+    description: {
+      en: 'Checks git commit and push for local paths, user information, API keys and secrets before upload; blocks unapproved content, asks the user through the DSH approval UI, and keeps approved items in a manageable whitelist.',
+      zh: '提交/推送前扫描本地路径、用户信息、API Key、私钥等敏感信息；未授权内容不会上传，命中时通过 DSH 审批面板请求一次性授权，授权项进入可管理的白名单。',
+    },
+  },
+]
+
+const INDEX_METADATA = {
+  categories: {
+    notify: { title: { en: 'Notifications', zh: '通知提醒' } },
+    tools: { title: { en: 'Tools & workspaces', zh: '工具与工作区' } },
+    security: { title: { en: 'Security & privacy', zh: '安全与隐私' } },
+  },
+  labels: {},
+  sortKeys: {},
+}
+
+function git(dir, ...args) {
+  return execFileSync('git', ['-C', join(WORKSPACE, dir), ...args], { encoding: 'utf8' }).trim()
+}
+
+function repositoryUrl(value) {
+  return String(value)
+    .replace(/^git\+/, '')
+    .replace(/\.git$/, '')
+    .replace(/#.*$/, '')
+}
+
+function authorName(value) {
+  if (typeof value === 'string') return value
+  if (value && typeof value.name === 'string') return value.name
+  return undefined
+}
+
+/** The published version of a package: `latest` tag, its manifest, its publish time. */
+async function publishedRelease(name) {
+  const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`, {
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new Error(`npm registry answered ${response.status} for ${name}`)
+  const document = await response.json()
+  const version = document['dist-tags']?.latest
+  if (typeof version !== 'string' || version === '') {
+    throw new Error(`npm has no dist-tags.latest for ${name}`)
+  }
+  const publishedAt = document.time?.[version]
+  return {
+    version,
+    enginesDsh: document.versions?.[version]?.engines?.dsh,
+    publishTimestamp: publishedAt ? Math.round(Date.parse(publishedAt) / 1000) : undefined,
+  }
+}
+
+const plugins = []
+for (const entry of PLUGINS) {
+  const dir = join(WORKSPACE, entry.dir)
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+  const commit = git(entry.dir, 'rev-parse', 'HEAD')
+  const committedAt = Number(git(entry.dir, 'log', '-1', '--format=%ct'))
+
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`unexpected commit id for ${entry.dir}: ${commit}`)
+  if (typeof manifest.engines?.dsh !== 'string' || manifest.engines.dsh.trim() === '') {
+    throw new Error(`${entry.dir}/package.json must declare engines.dsh`)
+  }
+  if (manifest.dsh?.bundle?.patch === undefined) {
+    throw new Error(`${entry.dir}/package.json must declare dsh.bundle.patch`)
+  }
+
+  let release
+  if (OFFLINE) {
+    release = {
+      version: manifest.version,
+      enginesDsh: manifest.engines.dsh,
+      publishTimestamp: committedAt,
+    }
+  } else {
+    release = await publishedRelease(manifest.name)
+    if (release.version !== manifest.version) {
+      console.warn(
+        `warning: ${manifest.name} declares ${manifest.version} but npm latest is ${release.version}; listing ${release.version}`,
+      )
+    }
+  }
+
+  mkdirSync(ICONS, { recursive: true })
+  copyFileSync(join(dir, entry.iconSource), join(ICONS, entry.iconTarget))
+
+  plugins.push({
+    name: manifest.name,
+    title: entry.title,
+    description: entry.description,
+    icon: `icons/${entry.iconTarget}`,
+    author: authorName(manifest.author),
+    homepage: manifest.homepage,
+    repository: { url: repositoryUrl(manifest.repository?.url ?? manifest.repository) },
+    metadata: {
+      category: entry.category,
+      keywords: manifest.keywords ?? [],
+    },
+    versions: [
+      {
+        version: release.version,
+        publishTimestamp: release.publishTimestamp ?? committedAt,
+        source: { type: 'npm' },
+        engines: { dsh: release.enginesDsh ?? manifest.engines.dsh },
+      },
+    ],
+  })
+}
+
+const index = {
+  format: 1,
+  title: { en: 'lizhijie429 DSH plugins', zh: 'lizhijie429 的 DSH 插件' },
+  description: {
+    en: 'Bundles published by lizhijie429 for DeepSeek Harness: task notifications, workspace hygiene, and commit/push privacy checks.',
+    zh: 'lizhijie429 发布的 DeepSeek Harness 插件：任务通知、工作区卫生与提交推送隐私检查。',
+  },
+  metadata: INDEX_METADATA,
+  plugins,
+}
+
+// Validate with the same parser DSH itself uses when it reads an index.
+const installDir = process.env.DSH_INSTALL_DIR
+if (installDir) {
+  try {
+    const require_ = createRequire(join(installDir, 'package.json'))
+    const validator = await import(
+      pathToFileURL(require_.resolve('@deepseek-ai/dsh-plugin-market-index')).href
+    )
+    validator.parseMarketIndex(index, INDEX_URL)
+    console.log('validated with @deepseek-ai/dsh-plugin-market-index')
+  } catch (error) {
+    throw new Error(`index failed validation: ${error?.message ?? error}`)
+  }
+} else {
+  console.warn('DSH_INSTALL_DIR is unset: skipped format-1 validation')
+}
+
+writeFileSync(join(ROOT, 'index.json'), `${JSON.stringify(index, null, 2)}\n`, 'utf8')
+writeFileSync(join(ROOT, '.nojekyll'), '', 'utf8')
+
+console.log(`wrote index.json with ${plugins.length} plugins:`)
+for (const plugin of plugins) console.log(`  ${plugin.name}@${plugin.versions[0].version}`)
+console.log(`serve it over https and subscribe to ${INDEX_URL}`)

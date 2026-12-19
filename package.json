@@ -1,0 +1,12 @@
+{
+  "name": "dsh-plugins-market",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified DSH plugin market index (format 1) for lizhijie429's plugins, served from GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "MIT",
+  "author": "lizhijie429"
+}
