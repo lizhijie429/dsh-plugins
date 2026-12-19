@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Task notifier">
+  <defs>
+    <linearGradient id="tn-bell" x1="12" y1="8" x2="23" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF"/>
+      <stop offset="1" stop-color="#4A65E8"/>
+    </linearGradient>
+    <linearGradient id="tn-wave" x1="26.9" y1="13" x2="29.3" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#51CFDB"/>
+      <stop offset="1" stop-color="#108792"/>
+    </linearGradient>
+  </defs>
+  <path d="M17.2 7.8C13.7 7.8 11 10.6 11 14.1V17.9C11 19.2 10.5 20.2 9.6 21.1L8.8 21.9C8.3 22.4 8.65 23.3 9.35 23.3H25.05C25.75 23.3 26.1 22.4 25.6 21.9L24.8 21.1C23.9 20.2 23.4 19.2 23.4 17.9V14.1C23.4 10.6 20.7 7.8 17.2 7.8Z" fill="url(#tn-bell)"/>
+  <path d="M15.45 23.3A1.75 1.75 0 0 0 18.95 23.3Z" fill="#FFFFFF"/>
+  <path d="M26.9 13C28.6 14.6 28.6 17.4 26.9 19" stroke="url(#tn-wave)" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

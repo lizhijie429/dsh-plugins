@@ -43,7 +43,7 @@
         "en": "Turns DSH turn outcomes, pending approvals, questions and plan reviews into desktop notifications (Windows toasts branded as DSH, with reminders and sound), and auto-continues after failed network or model requests.",
         "zh": "把 DSH 任务结果、待审批、提问与计划审查变成桌面通知（Windows Toast 使用 DSH 图标与名称，含重复提醒与提示音），并在网络或模型请求失败后自动发送「继续」。"
       },
-      "icon": "icons/task-notifier.png",
+      "icon": "icons/task-notifier.svg",
       "author": "lizhijie429",
       "homepage": "https://github.com/lizhijie429/dsh-task-notifier#readme",
       "repository": {
@@ -89,7 +89,7 @@
         "en": "Blocks tool calls that create temporary files or directories in the workspace root, creates the unified temp directory and adds it to .gitignore when missing, moves new root-level temp entries into tmp/_quarantine at turn end, and ships a graphical settings page with live saves.",
         "zh": "拦截在仓库根目录创建临时文件或目录的工具调用；缺少统一临时目录时自动创建并写入 .gitignore，在回合结束时把新增的根目录临时项移入 tmp/_quarantine，并提供保存即生效的图形化设置页。"
       },
-      "icon": "icons/root-temp-guard.png",
+      "icon": "icons/root-temp-guard.svg",
       "author": "lizhijie429",
       "homepage": "https://github.com/lizhijie429/dsh-root-temp-guard#readme",
       "repository": {

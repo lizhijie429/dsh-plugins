@@ -28,8 +28,8 @@ const OFFLINE = process.argv.includes('--offline')
 const PLUGINS = [
   {
     dir: 'dsh-task-notifier',
-    iconSource: 'assets/icon.png',
-    iconTarget: 'task-notifier.png',
+    iconSource: 'assets/plugin-icon.svg',
+    iconTarget: 'task-notifier.svg',
     category: 'notify',
     title: { en: 'DSH Task Notifier', zh: 'DSH 任务通知' },
     description: {
@@ -39,8 +39,8 @@ const PLUGINS = [
   },
   {
     dir: 'dsh-root-temp-guard',
-    iconSource: 'assets/icon.png',
-    iconTarget: 'root-temp-guard.png',
+    iconSource: 'assets/icon.svg',
+    iconTarget: 'root-temp-guard.svg',
     category: 'tools',
     title: { en: 'DSH Root Temp Guard', zh: 'DSH 根目录临时文件守卫' },
     description: {
