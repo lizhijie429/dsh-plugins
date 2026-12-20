@@ -175,18 +175,32 @@ const index = {
   plugins,
 }
 
-// Validate with the same parser DSH itself uses when it reads an index.
+// Validate with the same parser DSH itself uses when it reads an index. Resolving
+// that module out of a packaged Desktop install is best effort: app.asar needs an
+// Electron runtime (`ELECTRON_RUN_AS_NODE=1`), so a plain Node launch cannot load
+// it. An unavailable parser only skips validation; a parser that loads and
+// rejects the index still fails the build.
 const installDir = process.env.DSH_INSTALL_DIR
 if (installDir) {
+  let validator
   try {
     const require_ = createRequire(join(installDir, 'package.json'))
-    const validator = await import(
+    validator = await import(
       pathToFileURL(require_.resolve('@deepseek-ai/dsh-plugin-market-index')).href
     )
-    validator.parseMarketIndex(index, INDEX_URL)
-    console.log('validated with @deepseek-ai/dsh-plugin-market-index')
   } catch (error) {
-    throw new Error(`index failed validation: ${error?.message ?? error}`)
+    console.warn(
+      `warning: could not load @deepseek-ai/dsh-plugin-market-index (${error?.message ?? error}); ` +
+        'skipped format-1 validation. Run through the DSH runtime with ELECTRON_RUN_AS_NODE=1 to validate.',
+    )
+  }
+  if (validator !== undefined) {
+    try {
+      validator.parseMarketIndex(index, INDEX_URL)
+      console.log('validated with @deepseek-ai/dsh-plugin-market-index')
+    } catch (error) {
+      throw new Error(`index failed validation: ${error?.message ?? error}`)
+    }
   }
 } else {
   console.warn('DSH_INSTALL_DIR is unset: skipped format-1 validation')
