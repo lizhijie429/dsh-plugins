@@ -68,8 +68,8 @@
       },
       "versions": [
         {
-          "version": "0.13.0",
-          "publishTimestamp": 1797733983,
+          "version": "0.13.1",
+          "publishTimestamp": 1797739325,
           "source": {
             "type": "npm"
           },
@@ -110,8 +110,8 @@
       },
       "versions": [
         {
-          "version": "0.15.0",
-          "publishTimestamp": 1797733928,
+          "version": "0.15.1",
+          "publishTimestamp": 1797739337,
           "source": {
             "type": "npm"
           },
@@ -150,8 +150,8 @@
       },
       "versions": [
         {
-          "version": "0.6.0",
-          "publishTimestamp": 1797734013,
+          "version": "0.6.1",
+          "publishTimestamp": 1797739366,
           "source": {
             "type": "npm"
           },
