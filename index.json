@@ -5,8 +5,8 @@
     "zh": "lizhijie429 的 DSH 插件"
   },
   "description": {
-    "en": "Bundles published by lizhijie429 for DeepSeek Harness: task notifications, workspace hygiene, and commit/push privacy checks.",
-    "zh": "lizhijie429 发布的 DeepSeek Harness 插件：任务通知、工作区卫生与提交推送隐私检查。"
+    "en": "Bundles published by lizhijie429 for DeepSeek Harness: task notifications, workspace hygiene, commit/push privacy checks and runtime verification.",
+    "zh": "lizhijie429 发布的 DeepSeek Harness 插件：任务通知、工作区卫生、提交推送隐私检查与运行时验证。"
   },
   "metadata": {
     "categories": {
@@ -26,6 +26,12 @@
         "title": {
           "en": "Security & privacy",
           "zh": "安全与隐私"
+        }
+      },
+      "dev": {
+        "title": {
+          "en": "Development & verification",
+          "zh": "开发与验证"
         }
       }
     },
@@ -68,8 +74,8 @@
       },
       "versions": [
         {
-          "version": "0.14.1",
-          "publishTimestamp": 1797901881,
+          "version": "0.14.2",
+          "publishTimestamp": 1798036260,
           "source": {
             "type": "npm"
           },
@@ -110,8 +116,8 @@
       },
       "versions": [
         {
-          "version": "0.15.6",
-          "publishTimestamp": 1797901871,
+          "version": "0.15.7",
+          "publishTimestamp": 1798037309,
           "source": {
             "type": "npm"
           },
@@ -150,8 +156,53 @@
       },
       "versions": [
         {
-          "version": "0.6.7",
-          "publishTimestamp": 1797909685,
+          "version": "0.6.8",
+          "publishTimestamp": 1798037505,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-plugin-runtime-gate",
+      "title": {
+        "en": "DSH Runtime Gate",
+        "zh": "DSH 运行时门禁"
+      },
+      "description": {
+        "en": "Installs DSH plugins in an isolated temporary profile with a loopback mock LLM, verifies activation, hooks, tool round-trips and author scenarios, and emits hash-bound receipts and a compatibility matrix.",
+        "zh": "在隔离的临时 DSH profile 中安装并运行插件，用回环 Mock LLM 验证激活、Hook、工具往返与作者场景，并输出哈希绑定收据与兼容性矩阵。"
+      },
+      "icon": "icons/runtime-gate.svg",
+      "author": "lizhijie429",
+      "homepage": "https://github.com/lizhijie429/dsh-plugin-runtime-gate#readme",
+      "repository": {
+        "url": "https://github.com/lizhijie429/dsh-plugin-runtime-gate"
+      },
+      "metadata": {
+        "category": "dev",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "dsh-bundle",
+          "deepseek-harness",
+          "runtime",
+          "verification",
+          "compatibility",
+          "matrix",
+          "mock-llm",
+          "ci",
+          "gate"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1798037298,
           "source": {
             "type": "npm"
           },

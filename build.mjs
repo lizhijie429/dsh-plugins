@@ -59,6 +59,17 @@ const PLUGINS = [
       zh: '提交/推送前扫描本地路径、用户信息、API Key、私钥等敏感信息；未授权内容不会上传，命中时通过 DSH 审批面板请求一次性授权，授权项进入可管理的白名单。',
     },
   },
+  {
+    dir: 'dsh-plugin-runtime-gate',
+    iconSource: 'assets/icon.svg',
+    iconTarget: 'runtime-gate.svg',
+    category: 'dev',
+    title: { en: 'DSH Runtime Gate', zh: 'DSH 运行时门禁' },
+    description: {
+      en: 'Installs DSH plugins in an isolated temporary profile with a loopback mock LLM, verifies activation, hooks, tool round-trips and author scenarios, and emits hash-bound receipts and a compatibility matrix.',
+      zh: '在隔离的临时 DSH profile 中安装并运行插件，用回环 Mock LLM 验证激活、Hook、工具往返与作者场景，并输出哈希绑定收据与兼容性矩阵。',
+    },
+  },
 ]
 
 const INDEX_METADATA = {
@@ -66,6 +77,7 @@ const INDEX_METADATA = {
     notify: { title: { en: 'Notifications', zh: '通知提醒' } },
     tools: { title: { en: 'Tools & workspaces', zh: '工具与工作区' } },
     security: { title: { en: 'Security & privacy', zh: '安全与隐私' } },
+    dev: { title: { en: 'Development & verification', zh: '开发与验证' } },
   },
   labels: {},
   sortKeys: {},
@@ -168,8 +180,8 @@ const index = {
   format: 1,
   title: { en: 'lizhijie429 DSH plugins', zh: 'lizhijie429 的 DSH 插件' },
   description: {
-    en: 'Bundles published by lizhijie429 for DeepSeek Harness: task notifications, workspace hygiene, and commit/push privacy checks.',
-    zh: 'lizhijie429 发布的 DeepSeek Harness 插件：任务通知、工作区卫生与提交推送隐私检查。',
+    en: 'Bundles published by lizhijie429 for DeepSeek Harness: task notifications, workspace hygiene, commit/push privacy checks and runtime verification.',
+    zh: 'lizhijie429 发布的 DeepSeek Harness 插件：任务通知、工作区卫生、提交推送隐私检查与运行时验证。',
   },
   metadata: INDEX_METADATA,
   plugins,
