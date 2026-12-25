@@ -201,13 +201,13 @@
       },
       "versions": [
         {
-          "version": "0.1.6",
-          "publishTimestamp": 1798178001,
+          "version": "0.2.0",
+          "publishTimestamp": 1798211903,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.5"
+            "dsh": "^0.3.0-rc.4"
           }
         }
       ]
