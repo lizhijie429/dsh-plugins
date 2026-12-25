@@ -6,10 +6,12 @@
  *   npm run build
  *
  * The version each entry lists is the one npm's `dist-tags.latest` points at, so
- * the index never offers a version that cannot be installed. `engines.dsh` and
- * the publish time come from that published manifest too. Run it after
- * publishing; a version bumped in package.json but not yet on npm is reported
- * and left out of the entry.
+ * the index never offers a version that cannot be installed. `engines.dsh`,
+ * publish time, author, homepage, repository and keywords come from that
+ * published manifest too. Run it after publishing; a local version that differs
+ * from npm latest is reported and the entry keeps listing npm latest. The icon
+ * is copied from the source repository only when that icon file has no
+ * uncommitted changes.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -112,10 +114,15 @@ async function publishedRelease(name) {
     throw new Error(`npm has no dist-tags.latest for ${name}`)
   }
   const publishedAt = document.time?.[version]
+  const manifest = document.versions?.[version] ?? {}
   return {
     version,
-    enginesDsh: document.versions?.[version]?.engines?.dsh,
+    enginesDsh: manifest.engines?.dsh,
     publishTimestamp: publishedAt ? Math.round(Date.parse(publishedAt) / 1000) : undefined,
+    author: manifest.author,
+    homepage: manifest.homepage,
+    repository: manifest.repository,
+    keywords: manifest.keywords,
   }
 }
 
@@ -140,6 +147,10 @@ for (const entry of PLUGINS) {
       version: manifest.version,
       enginesDsh: manifest.engines.dsh,
       publishTimestamp: committedAt,
+      author: manifest.author,
+      homepage: manifest.homepage,
+      repository: manifest.repository,
+      keywords: manifest.keywords,
     }
   } else {
     release = await publishedRelease(manifest.name)
@@ -150,20 +161,27 @@ for (const entry of PLUGINS) {
     }
   }
 
+  // Every published field comes from the npm release manifest; only the
+  // authored display copy above is local. The icon is a repository asset, so
+  // refuse to copy an uncommitted working-tree version into the market index.
+  if (git(entry.dir, 'status', '--porcelain', '--', entry.iconSource) !== '') {
+    throw new Error(`${entry.dir}/${entry.iconSource} has uncommitted changes; commit and publish it before rebuilding the market index`)
+  }
   mkdirSync(ICONS, { recursive: true })
   copyFileSync(join(dir, entry.iconSource), join(ICONS, entry.iconTarget))
 
+  const releaseRepository = release.repository?.url ?? release.repository ?? manifest.repository?.url ?? manifest.repository
   plugins.push({
     name: manifest.name,
     title: entry.title,
     description: entry.description,
     icon: `icons/${entry.iconTarget}`,
-    author: authorName(manifest.author),
-    homepage: manifest.homepage,
-    repository: { url: repositoryUrl(manifest.repository?.url ?? manifest.repository) },
+    author: authorName(release.author ?? manifest.author),
+    homepage: release.homepage ?? manifest.homepage,
+    repository: { url: repositoryUrl(releaseRepository) },
     metadata: {
       category: entry.category,
-      keywords: manifest.keywords ?? [],
+      keywords: release.keywords ?? manifest.keywords ?? [],
     },
     versions: [
       {

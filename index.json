@@ -74,8 +74,8 @@
       },
       "versions": [
         {
-          "version": "0.14.3",
-          "publishTimestamp": 1798046886,
+          "version": "0.15.0",
+          "publishTimestamp": 1798160293,
           "source": {
             "type": "npm"
           },
@@ -116,8 +116,8 @@
       },
       "versions": [
         {
-          "version": "0.15.8",
-          "publishTimestamp": 1798046940,
+          "version": "0.15.9",
+          "publishTimestamp": 1798160431,
           "source": {
             "type": "npm"
           },
@@ -139,7 +139,7 @@
       },
       "icon": "icons/push-privacy-guard.svg",
       "author": "lizhijie429",
-      "homepage": "https://github.com/lizhijie429/dsh-push-privacy-guard#readme",
+      "homepage": "https://lizhijie429.github.io/dsh-push-privacy-guard/",
       "repository": {
         "url": "https://github.com/lizhijie429/dsh-push-privacy-guard"
       },
@@ -156,8 +156,8 @@
       },
       "versions": [
         {
-          "version": "0.6.9",
-          "publishTimestamp": 1798047077,
+          "version": "0.6.10",
+          "publishTimestamp": 1798160385,
           "source": {
             "type": "npm"
           },
@@ -201,8 +201,8 @@
       },
       "versions": [
         {
-          "version": "0.1.4",
-          "publishTimestamp": 1798086750,
+          "version": "0.1.5",
+          "publishTimestamp": 1798160459,
           "source": {
             "type": "npm"
           },
