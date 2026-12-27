@@ -1,0 +1,5 @@
+# Offline structural previews are never official index data.
+/index.offline.json
+
+# Same-volume staging directories created while a build is in flight.
+/.market-stage-*/

@@ -1,0 +1,10 @@
+# Store text as LF on every platform so index/icons rebuilds are reproducible.
+* text=auto eol=lf
+*.svg text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+
+# Binary assets are never subject to text conversion.
+*.png binary
+*.ico binary

@@ -1,8 +1,6 @@
 # lizhijie429 的 DSH 插件索引
 
-English | 中文
-
-DeepSeek Harness（`dsh`）的插件市场索引（format 1）。一次添加，就能在 **插件 → 发现** 里浏览、搜索、安装本目录下的全部插件。
+DeepSeek Harness（`dsh`）的插件市场索引（format 1）。一次添加，就能在 **插件 → 发现** 里浏览、搜索、安装本目录下的已发布插件。
 
 > 索引地址：<https://lizhijie429.github.io/dsh-plugins/index.json>
 
@@ -10,9 +8,9 @@ DeepSeek Harness（`dsh`）的插件市场索引（format 1）。一次添加，
 
 1. 打开 DSH，左侧 **插件** 页 → 切到 **发现**；
 2. 点 **添加索引源**，粘贴上面的索引地址；
-3. 回来搜索 `task`、`temp`、`privacy`、`runtime` 即可看到条目，点安装。
+3. 搜索 `task`、`temp`、`privacy`、`runtime` 即可看到条目，点安装。
 
-Web / headless 也可以直接用包名安装，不依赖索引源：
+Web / headless 也可以直接用包名安装，不依赖索引源（安装时仍会按当前 DSH 版本检查兼容性）：
 
 ```powershell
 dsh plugin --profile web add "@lizhijie429/dsh-task-notifier"
@@ -26,32 +24,60 @@ dsh plugin --profile web add "dsh-plugin-runtime-gate"
 | 插件 | 分类 | 作用 | 仓库 |
 |---|---|---|---|
 | `@lizhijie429/dsh-task-notifier` | 通知提醒 | 任务完成 / 待审批 / 提问 / 计划审查的系统通知，失败请求自动继续 | [dsh-task-notifier](https://github.com/lizhijie429/dsh-task-notifier) |
-| `dsh-root-temp-guard` | 工具与工作区 | 拦截在仓库根目录创建临时文件/目录，回合结束把新增项移入 `tmp/_quarantine` | [dsh-root-temp-guard](https://github.com/lizhijie429/dsh-root-temp-guard) |
+| `dsh-root-temp-guard` | 开发工具 | 拦截在仓库根目录创建临时文件/目录，回合结束把新增项移入 `tmp/_quarantine` | [dsh-root-temp-guard](https://github.com/lizhijie429/dsh-root-temp-guard) |
 | `dsh-push-privacy-guard` | 安全与隐私 | 提交/推送前扫描本地路径、用户信息、API Key、私钥，命中时走审批 | [dsh-push-privacy-guard](https://github.com/lizhijie429/dsh-push-privacy-guard) |
-| `dsh-plugin-runtime-gate` | 开发与验证 | 在隔离 DSH profile 中真实安装并运行插件，验证 Hook / 工具往返 / 作者场景，输出收据与兼容性矩阵 | [dsh-plugin-runtime-gate](https://github.com/lizhijie429/dsh-plugin-runtime-gate) |
+| `dsh-plugin-runtime-gate` | 开发工具 | 在隔离 DSH profile 中真实安装并运行插件，验证 Hook / 工具往返 / 作者场景，输出收据与兼容性矩阵 | [dsh-plugin-runtime-gate](https://github.com/lizhijie429/dsh-plugin-runtime-gate) |
 
-## 维护
+## 构建与发布门禁
 
-`index.json` 与 `icons/` 由 `build.mjs` 生成，不要手改。发布新版本后：
+`index.json`、`icons/` 与 `.nojekyll` 都由 `build.mjs` 生成，不要手改。本仓库零运行时依赖；测试只使用 Node 内置模块与已安装 DSH 自带的解析器。
 
 ```powershell
-npm run build          # 读取四个仓库的 package.json + git HEAD + npm dist-tags.latest，重新生成
-git add -A
-git commit -m "chore: rebuild index"
-git push
+npm test                 # 参数、抓取重试、回滚、真实 DSH 解析器与失败注入
+npm run build            # 普通重建：只写 npm 已发布版本，兼容性/漂移问题给 warning
+npm run build:release    # 正式发布门禁：上述问题全部失败且不写任何生成物
+npm run build:offline    # 仅离线结构预览，写被忽略的 index.offline.json
 ```
 
-`npm run build` 每个条目取 npm `dist-tags.latest`（只列出可安装的已发布版本），并用安装目录 `DSH_INSTALL_DIR` 里 DSH 自带的 `@deepseek-ai/dsh-plugin-market-index` 解析器做 format 1 校验。Desktop 安装位于 `app.asar` 内，普通 Node 无法加载它；此时请用 DSH 自带运行时执行：
+### 数据来源与 DSH 发布通道
+
+- 插件条目只取各包在 npm 的 `dist-tags.latest` 所指版本的**已发布 manifest**、npm 发布时间、作者、主页、仓库和关键字。本地 `package.json` 的未发布版本、`engines.dsh` 改动、作者/主页/仓库/关键字和 git 提交时间不会写进正式索引。npm 发布 manifest 缺少这些可选元数据时，对应字段从统一索引省略并给出 warning；`build:release` 将其视为门禁失败，绝不回退到本地 manifest。
+- **npm 上的 DSH 标签不等于当前 Desktop 运行时**：例如 2026-12-27 时 `@deepseek-ai/dsh` 的 npm `latest` 仍是 `0.3.0-rc.5`，`next` 是 `0.4.0-rc.1`，而 Desktop 已运行 `0.4.0-rc.1`。构建默认以已安装 DSH 运行时的版本为目标做兼容性检查，也可用 `--target-dsh <version>` 指定；绝不把 DSH 的 npm `latest` 当作目标运行时。
+- 普通重建在目标 DSH 不兼容、本地版本/`engines.dsh` 与 npm latest 不一致、单插件索引与统一索引不一致、或 npm 缺少可选发布元数据时输出明确 `warning:`，但索引仍只写已发布数据。`npm run build:release` 在任一上述条件下以 exit 1 退出，且不产生任何写入。
+- `@deepseek-ai/dsh-plugin-market-index` 解析器校验在写生成物前完成。`DSH_INSTALL_DIR` 未设置、解析器/`@deepseek-ai/dsh-app-boot` 无法加载，或解析器拒绝索引都会 fail-closed，不写 `index.json`、图标或 `.nojekyll`。
+- 只有显式 `--skip-parser` 才允许在没有校验的情况下应急写出索引；它会在同一事务中写入未跟踪的 `.unvalidated-build` 标记，标记写入/替换失败会回滚全部产物，不会留下未标记的新索引。下一次校验通过的正式重建会在同一事务中移除该标记。不得在标记存在时提交或发布，且该标志不能与 `--strict-release` 同用。
+
+### 运行时定位
+
+`npm run build` 会优先通过 `DSH_NODE_EXECUTABLE` 启动 DSH 自带的 Electron 运行时（自动设置 `ELECTRON_RUN_AS_NODE=1`），这样能读取 `app.asar` 内的解析器。需要 `DSH_INSTALL_DIR` 指向安装的 `@deepseek-ai/dsh` 包目录。也可直接运行：
 
 ```powershell
+$env:DSH_INSTALL_DIR = 'D:\Program Files\DeepSeek Harness\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh'
+$env:DSH_NODE_EXECUTABLE = 'D:\Program Files\DeepSeek Harness\DeepSeek Harness.exe'
 $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE build.mjs
 ```
 
-解析器加载成功但拒绝索引时构建会直接失败，不会写出坏索引；解析器无法加载时只警告并跳过校验（格式仍由结构检查兜底）。
+普通 Node 无法读取打包 Desktop 的 `app.asar` 解析器；这时默认构建会失败而不是跳过校验。
+
+### 原子写入与失败语义
+
+- npm registry 请求使用 `cache: 'no-store'`、`cache-control: no-cache`、`ts` 查询参数和有限次指数退避；404 等非暂时错误不重试。任一插件抓取失败都是硬失败且不会写生成物。
+- 先在内存中完成索引构建与解析器校验，再在同仓库的临时暂存目录写入 `index.json`、`.nojekyll`、全部图标以及（`--skip-parser` 时）`.unvalidated-build`。暂存完成后事务式替换 `icons/`、`index.json`、`.nojekyll` 并添加或移除标记；中途任一 rename 失败会回滚已替换项，不留下“新图标 + 旧索引”或未标记产物。若回滚本身再次失败，构建保留暂存目录及备份供人工恢复，并把二次错误报告到 stderr。
+- `--offline` 只用于结构预览：使用本地 manifest 与 git 提交时间，写到 `.gitignore` 中的 `index.offline.json`（或 `--out` 指定的仓库外路径）；仓库内 `--out` 仅允许被忽略的 `index.offline.json`，拒绝覆盖已跟踪源文件。它绝不覆盖 `index.json`、`icons/` 或 `.nojekyll`，也不能与 `--strict-release` 同用。它不是 npm 数据，不能提交成正式索引。
+
+### 单插件索引对齐与当前发布前置项
+
+- 统一索引的展示标题、描述、发布时间取整规则与仓库内单插件索引保持一致：所有时间戳都用 `Math.floor(毫秒 / 1000)`；`dsh-root-temp-guard` 使用单插件索引的 `DSH Temp File` / `dev` 映射；`dsh-plugin-runtime-gate` 使用其 `docs/index.json` 的 `Runtime Gate` / `运行时门禁`、完整描述与 `dev` 分类。标题、描述、版本、发布时间和 `engines.dsh` 始终比较；单插件索引声明了 `metadata.category` 时才比较分类 ID（未声明时保留统一分类，例如 task-notifier 与 privacy-guard）。
+- 发布新版本后的顺序：先发布插件新版本到 npm → 刷新各插件仓库的单插件索引并提交 → 再运行 `npm run build:release` → 检查 `index.json`/`icons/` 差异后单独提交并推送本仓库。
+- **截至 2026-12-27 的发布前置项**：四个插件已有的 npm latest 版本仍声明只支持 0.3.x，而当前 Desktop 是 `0.4.0-rc.1`。因此普通重建会保留 npm 已发布范围并警告 DSH 0.4 不兼容；`build:release` 会按设计失败。只有修复后的插件新版本实际发布到 npm（声明支持 0.4）且单插件索引刷新后，正式门禁才可能通过。不得通过手改索引或版本豁免来绕过。
 
 ## English
 
-A [format-1](https://github.com/deepseek-ai/deepseek-harness) plugin market index for the four DeepSeek Harness bundles published by `lizhijie429`. Add `https://lizhijie429.github.io/dsh-plugins/index.json` as an index source in **Plugins → Discover** to browse and install task notifications, workspace hygiene, commit/push privacy checks and runtime verification inside DSH.
+A format-1 plugin market index for the four DeepSeek Harness bundles published by `lizhijie429`. Add `https://lizhijie429.github.io/dsh-plugins/index.json` as an index source in **Plugins → Discover** to browse and install task notifications, workspace hygiene, commit/push privacy checks and runtime verification.
 
-`index.json` is generated by `build.mjs` from each plugin repository's `package.json` plus npm `dist-tags.latest` (so every listed version is installable), and validated with DSH's own `@deepseek-ai/dsh-plugin-market-index` parser before it is written. Under a packaged Desktop install the parser lives inside `app.asar` and needs the DSH runtime (`ELECTRON_RUN_AS_NODE=1`); when it cannot be loaded the build warns and skips validation, while a parser rejection still fails the build.
+`index.json`, `icons/` and `.nojekyll` are generated by `build.mjs`. Formal builds list only npm `dist-tags.latest` releases and take published metadata (`engines.dsh`, publish time, author, homepage, repository, keywords) from that manifest. Local unpublished versions, local engines changes, local metadata and git commit times never enter the formal index. If the published manifest lacks an optional metadata field, that field is omitted with a warning; `npm run build:release` fails on the omission and never falls back to local values. The compatibility target defaults to the installed DSH runtime (`--target-dsh` overrides it), not to the `@deepseek-ai/dsh` npm `latest` tag; Desktop may be on `next`.
+
+`npm run build` builds the index in memory, validates it with DSH's own `@deepseek-ai/dsh-plugin-market-index` parser before replacing anything, then stages `index.json`, `.nojekyll`, icons and, for `--skip-parser`, the `.unvalidated-build` marker in a same-volume temporary directory. It commits `icons/`, `index.json`, `.nojekyll` and the marker add/remove in one rollback-capable transaction. Parser load or validation failures and registry failures are hard failures in every formal mode and never write artifacts. Local-vs-published version/`engines.dsh` drift, single-plugin index title/description/version/time/engines drift, missing optional published metadata and DSH-target incompatibility are warnings in a normal rebuild and hard failures in `npm run build:release`. If rollback itself fails, the recovery stage and backups are preserved and the secondary error is reported on stderr. An explicit `--skip-parser` commits an untracked `.unvalidated-build` marker in that same transaction (a marker failure leaves no unmarked artifacts), and is forbidden with the release gate; a validated rebuild removes the marker transactionally. `npm run build:offline` writes only an ignored preview (`index.offline.json`, or `--out` outside the repository) from local data and never touches formal artifacts; an in-repository `--out` other than `index.offline.json` is rejected.
+
+As of 2026-12-27, the four published plugin releases still declare `^0.3.0-rc.*` while Desktop runs `0.4.0-rc.1`. The publish prerequisite is to release fixed plugin versions, refresh all four single-plugin indexes (including `dsh-plugin-runtime-gate/docs/index.json`), and then run `npm run build:release`; the normal rebuild intentionally keeps listing the published 0.3-compatible ranges until that happens. The unified mapping aligns titles and descriptions with those single-plugin indexes; a single-plugin category is compared only when that index declares one.

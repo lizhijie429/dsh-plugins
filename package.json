@@ -5,7 +5,11 @@
   "description": "Unified DSH plugin market index (format 1) for lizhijie429's plugins, served from GitHub Pages.",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node scripts/build-via-dsh.mjs",
+    "build:release": "node scripts/build-via-dsh.mjs --strict-release",
+    "build:offline": "node scripts/build-via-dsh.mjs --offline",
+    "test": "node --test \"test/*.test.mjs\"",
+    "verify": "npm test && npm run build"
   },
   "license": "MIT",
   "author": "lizhijie429"

@@ -16,12 +16,6 @@
           "zh": "通知提醒"
         }
       },
-      "tools": {
-        "title": {
-          "en": "Tools & workspaces",
-          "zh": "工具与工作区"
-        }
-      },
       "security": {
         "title": {
           "en": "Security & privacy",
@@ -30,8 +24,8 @@
       },
       "dev": {
         "title": {
-          "en": "Development & verification",
-          "zh": "开发与验证"
+          "en": "Development",
+          "zh": "开发工具"
         }
       }
     },
@@ -74,13 +68,13 @@
       },
       "versions": [
         {
-          "version": "0.15.2",
-          "publishTimestamp": 1798177906,
+          "version": "0.16.0",
+          "publishTimestamp": 1798371252,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.5"
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
           }
         }
       ]
@@ -88,8 +82,8 @@
     {
       "name": "dsh-root-temp-guard",
       "title": {
-        "en": "DSH Root Temp Guard",
-        "zh": "DSH 根目录临时文件守卫"
+        "en": "DSH Temp File",
+        "zh": "DSH 临时文件"
       },
       "description": {
         "en": "Blocks tool calls that create temporary files or directories in the workspace root, creates the unified temp directory and adds it to .gitignore when missing, moves new root-level temp entries into tmp/_quarantine at turn end, and ships a graphical settings page with live saves.",
@@ -102,7 +96,7 @@
         "url": "https://github.com/lizhijie429/dsh-root-temp-guard"
       },
       "metadata": {
-        "category": "tools",
+        "category": "dev",
         "keywords": [
           "dsh",
           "dsh-plugin",
@@ -116,13 +110,13 @@
       },
       "versions": [
         {
-          "version": "0.15.10",
-          "publishTimestamp": 1798177880,
+          "version": "0.16.0",
+          "publishTimestamp": 1798371320,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.5"
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
           }
         }
       ]
@@ -156,13 +150,13 @@
       },
       "versions": [
         {
-          "version": "0.6.12",
-          "publishTimestamp": 1798178005,
+          "version": "0.7.0",
+          "publishTimestamp": 1798371300,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.5"
+            "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
           }
         }
       ]
@@ -170,12 +164,12 @@
     {
       "name": "dsh-plugin-runtime-gate",
       "title": {
-        "en": "DSH Runtime Gate",
-        "zh": "DSH 运行时门禁"
+        "en": "Runtime Gate",
+        "zh": "运行时门禁"
       },
       "description": {
-        "en": "Installs DSH plugins in an isolated temporary profile with a loopback mock LLM, verifies activation, hooks, tool round-trips and author scenarios, and emits hash-bound receipts and a compatibility matrix.",
-        "zh": "在隔离的临时 DSH profile 中安装并运行插件，用回环 Mock LLM 验证激活、Hook、工具往返与作者场景，并输出哈希绑定收据与兼容性矩阵。"
+        "en": "Verifies DSH plugins in an isolated headless profile with a loopback mock LLM: observes agent, tool and filesystem hooks plus lifecycle events, runs L4 scenarios, checks clean uninstall at L5, emits hash-bound receipts and a compatibility matrix, and provides a graphical settings board.",
+        "zh": "在隔离的 headless profile 中用回环 Mock LLM 验证 DSH 插件：观测 agent、工具与文件系统 Hook 及生命周期事件，支持 L4 场景、L5 卸载检查、哈希绑定收据与兼容性矩阵，并提供图形化设置状态板。"
       },
       "icon": "icons/runtime-gate.svg",
       "author": "lizhijie429",
@@ -201,13 +195,13 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
-          "publishTimestamp": 1798211903,
+          "version": "0.3.0",
+          "publishTimestamp": 1798371501,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": "^0.3.0-rc.4"
+            "dsh": "^0.3.0-rc.4 || ^0.4.0-rc.1"
           }
         }
       ]
